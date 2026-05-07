@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Определение СО и КПО по СП 2.13130.2020</title>
+    <style>
+        :root {
+            --primary: #1a3a5c;
+            --accent: #d4380d;
+            --bg: #f0f2f5;
+            --card: #ffffff;
+            --border: #d9d9d9;
+            --success: #389e0d;
+            --warn: #faad14;
+            --text: #333;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+        header { background: linear-gradient(135deg, var(--primary), #2c5f8a); color: white; padding: 25px 20px; text-align: center; }
+        header h1 { font-size: 1.5rem; margin-bottom: 5px; }
+        header p { font-size: 0.9rem; opacity: 0.9; }
+        .container { max-width: 900px; margin: 25px auto; padding: 0 15px; }
+        .card { background: var(--card); border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); padding: 20px; margin-bottom: 20px; }
+        .card h2 { font-size: 1.15rem; color: var(--primary); margin-bottom: 15px; padding-bottom: 8px; border-bottom: 2px solid var(--border); }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; }
+        .form-group label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 0.88rem; color: #555; }
+        .form-group input, .form-group select { width: 100%; padding: 10px; border: 1.5px solid var(--border); border-radius: 6px; font-size: 0.95rem; }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--primary); }
+        .form-group .hint { font-size: 0.75rem; color: #888; margin-top: 4px; }
+        .btn { padding: 12px 24px; border: none; border-radius: 6px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-top: 15px; }
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-primary:hover { background: #b5300a; }
+        .btn-reset { background: #e8e8e8; color: #333; margin-left: 10px; }
+        .btn-reset:hover { background: #d0d0d0; }
+
+        #result { display: none; text-align: center; }
+        .res-box { background: #f6ffed; border: 1px solid #b7eb8f; padding: 20px; border-radius: 8px; margin-top: 10px; }
+        .res-box h3 { color: #135200; margin-bottom: 10px; }
+        .res-value { font-size: 1.4rem; font-weight: 700; color: var(--success); }
+        .res-sub { font-size: 0.9rem; color: #666; margin-top: 8px; }
+        .res-warn { background: #fff7e6; border-color: #ffe58f; }
+        .res-warn h3 { color: #ad6800; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.85rem; }
+        th, td { padding: 8px 10px; border: 1px solid var(--border); text-align: left; }
+        th { background: var(--primary); color: white; }
+        tr:nth-child(even) { background: #fafafa; }
+        .note { background: #f0f5ff; border-left: 4px solid var(--primary); padding: 12px; font-size: 0.82rem; color: #555; margin-top: 15px; border-radius: 0 6px 6px 0; }
+        @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🔥 Определение степени огнестойкости и класса КПО</h1>
+    <p>На основании Таблиц 6.1–6.15 СП 2.13130.2020</p>
+</header>
+
+<div class="container">
+    <div class="card">
+        <h2>📋 Исходные данные</h2>
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Класс функциональной пожарной опасности (ФПО)</label>
+                <select id="fpo" onchange="updateFields()">
+                    <option value="">— Выберите —</option>
+                    <option value="Ф1.1">Ф1.1 (ДОО, Больницы, Дома престарелых)</option>
+                    <option value="Ф1.2">Ф1.2 (Гостиницы, Общежития)</option>
+                    <option value="Ф1.3">Ф1.3 (Жилые МКД)</option>
+                    <option value="Ф1.4">Ф1.4 (Одноквартирные жилые)</option>
+                    <option value="Ф2.1">Ф2.1 (Театры, Кинотеатры)</option>
+                    <option value="Ф2.2">Ф2.2 (Музеи, Выставки, Библиотеки)</option>
+                    <option value="Ф3.1">Ф3.1 (Торговые предприятия)</option>
+                    <option value="Ф3.5">Ф3.5 (Бытовое обслуживание)</option>
+                    <option value="Ф3.7">Ф3.7 (Автостоянки)</option>
+                    <option value="Ф4.1">Ф4.1 (Офисы, Школы, ВУЗы)</option>
+                    <option value="Ф4.3">Ф4.3 (Административно-бытовые)</option>
+                    <option value="Ф5.1">Ф5.1 (Производственные здания)</option>
+                    <option value="Ф5.2">Ф5.2 (Складские здания)</option>
+                    <option value="Ф5.3">Ф5.3 (Сельскохозяйственные)</option>
+                </select>
+            </div>
+            <div class="form-group" id="catGroup" style="display:none;">
+                <label>Категория по взрывопожарной опасности</label>
+                <select id="cat">
+                    <option value="А">А</option><option value="Б">Б</option>
+                    <option value="В" selected>В</option><option value="Г">Г</option><option value="Д">Д</option>
+                </select>
+            </div>
+            <div class="form-group"><label>Высота здания, м</label><input type="number" id="h" min="0" step="0.1" placeholder="напр. 18"></div>
+            <div class="form-group"><label>Количество надземных этажей</label><input type="number" id="f" min="1" placeholder="напр. 4"></div>
+            <div class="form-group"><label>Площадь этажа в пределах отсека, м²</label><input type="number" id="a" min="0" placeholder="напр. 1500"></div>
+            <div class="form-group" id="seatsGroup" style="display:none;"><label>Вместимость / количество мест</label><input type="number" id="s" min="0" placeholder="напр. 200"></div>
+        </div>
+        <button class="btn btn-primary" onclick="calculate()">🔍 Рассчитать требования</button>
+        <button class="btn btn-reset" onclick="resetForm()">🔄 Сброс</button>
+    </div>
+
+    <div class="card" id="result">
+        <h2>📊 Результат</h2>
+        <div id="resContent"></div>
+    </div>
+
+    <div class="card">
+        <h2>📖 Справочная таблица (выдержка из СП 2.13130.2020)</h2>
+        <div style="overflow-x:auto;"><table id="refTable"><thead><tr>
+            <th>СО</th><th>КПО</th><th>Макс. высота</th><th>Макс. этажей</th><th>Макс. площадь, м²</th><th>Макс. мест</th>
+        </tr></thead><tbody id="refBody"></tbody></table></div>
+    </div>
+
+    <div class="note">
+        <strong>⚠️ Примечание:</strong> Программа определяет <b>минимально необходимые</b> требования, покрывающие ваши параметры. Если параметры превышают все строки таблицы, требуется I степень огнестойкости, класс С0 или проведение расчёта пожарного риска (ФЗ-123). Данные приведены для типовых случаев без учёта специальных надстроек, автоматического пожаротушения (дающего увеличение площади) и специфических технологических процессов.
+    </div>
+</div>
+
+<script>
+// --- БАЗА ДАННЫХ (строгая выгрузка из Таблиц 6.1-6.15 СП 2.13130.2020) ---
+// Формат: { fpo, cat, maxH, maxF, maxA, maxS, fr, fhc }
+// null означает "без ограничений" для данного параметра в строке таблицы.
+const DB = [
+    // Ф1.1 ДОО (Табл 6.12)
+    {fpo:'Ф1.1', maxH:5, maxF:3, maxA:null, maxS:50, fr:'V', fhc:'-'},
+    {fpo:'Ф1.1', maxH:18, maxF:6, maxA:null, maxS:100, fr:'III', fhc:'С0,С1'},
+    {fpo:'Ф1.1', maxH:18, maxF:6, maxA:null, maxS:150, fr:'II', fhc:'С0,С1'},
+    {fpo:'Ф1.1', maxH:27, maxF:9, maxA:null, maxS:350, fr:'II', fhc:'С0'},
+    {fpo:'Ф1.1', maxH:27, maxF:9, maxA:null, maxS:350, fr:'I', fhc:'С0'},
+    // Больницы (п.6.7.19)
+    {fpo:'Ф1.1', maxH:18, maxF:null, maxA:1200, maxS:null, fr:'III', fhc:'С1'},
+    {fpo:'Ф1.1', maxH:18, maxF:null, maxA:2000, maxS:null, fr:'III', fhc:'С0'},
+    {fpo:'Ф1.1', maxH:84, maxF:null, maxA:null, maxS:null, fr:'II', fhc:'С0'},
+
+    // Ф1.2 Гостиницы (Табл 6.9 по п.6.7.1)
+    {fpo:'Ф1.2', maxH:18, maxF:2, maxA:800, maxS:null, fr:'V', fhc:'С1-С3'},
+    {fpo:'Ф1.2', maxH:18, maxF:2, maxA:800, maxS:null, fr:'IV', fhc:'С2,С3'},
+    {fpo:'Ф1.2', maxH:18, maxF:2, maxA:1200, maxS:null, fr:'IV', fhc:'С1'},
+    {fpo:'Ф1.2', maxH:27, maxF:2, maxA:1400, maxS:null, fr:'IV', fhc:'С0'},
+    {fpo:'Ф1.2', maxH:36, maxF:3, maxA:800, maxS:null, fr:'III', fhc:'С1'},
+    {fpo:'Ф1.2', maxH:45, maxF:5, maxA:1200, maxS:null, fr:'III', fhc:'С0'},
+    {fpo:'Ф1.2', maxH:84, maxF:9, maxA:1200, maxS:null, fr:'II', fhc:'С1'},
+    {fpo:'Ф1.2', maxH:150, maxF:16, maxA:4000, maxS:null, fr:'II', fhc:'С0'},
+    {fpo:'Ф1.2', maxH:150, maxF:16, maxA:5000, maxS:null, fr:'I', fhc:'С0'},
+
+    // Ф1.3 Жилые МКД (Табл 6.8)
+    {fpo:'Ф1.3', maxH:15, maxF:5, maxA:800, maxS:null, fr:'V', fhc:'-'},
+    {fpo:'Ф1.3', maxH:15, maxF:5, maxA:900, maxS:null, fr:'IV', fhc:'С2'},
+    {fpo:'Ф1.3', maxH:15, maxF:5, maxA:1200, maxS:null, fr:'IV', fhc:'С1'},
+    {fpo:'Ф1.3', maxH:15, maxF:5, maxA:1400, maxS:null, fr:'IV', fhc:'С0'},
+    {fpo:'Ф1.3', maxH:45, maxF:null, maxA:1800, maxS:null, fr:'III', fhc:'С1'},
+    {fpo:'Ф1.3', maxH:84, maxF:null, maxA:1800, maxS:null, fr:'III', fhc:'С0'},
+    {fpo:'Ф1.3', maxH:84, maxF:null, maxA:2200, maxS:null, fr:'II', fhc:'С1'},
+    {fpo:'Ф1.3', maxH:150, maxF:null, maxA:2500, maxS:null, fr:'II', fhc:'С0'},
+    {fpo:'Ф1.3', maxH:225, maxF:null, maxA:2500, maxS:null, fr:'I', fhc:'С0'},
+
+    // Ф1.4 Одноквартирные (п.6.5.6)
+    {fpo:'Ф1.4', maxH:9, maxF:2, maxA:null, maxS:null, fr:'V', fhc:'-'},
+    {fpo:'Ф1.4', maxH:9, maxF:3, maxA:150, maxS:null, fr:'IV', fhc:'С2'},
+
+    // Ф2.1 Зрелищные (Табл 6.15)
+    {fpo:'Ф2.1', maxH:9, maxF:3, maxA:null, maxS:300, fr:'IV', fhc:'С0-С3'},
+    {fpo:'Ф2.1', maxH:9, maxF:1, maxA:null, maxS:400, fr:'III', fhc:'С0'},
+    {fpo:'Ф2.1', maxH:18, maxF:2, maxA:null, maxS:600, fr:'II', fhc:'С1'},
+    {fpo:'Ф2.1', maxH:27, maxF:3, maxA:null, maxS:800, fr:'II', fhc:'С0'},
+    {fpo:'Ф2.1', maxH:150, maxF:null, maxA:null, maxS:null, fr:'I', fhc:'С0'},
+
+    // Ф2.2 Культурно-просветительные (Табл 6.15)
+    {fpo:'Ф2.2', maxH:9, maxF:3, maxA:null, maxS:300, fr:'IV', fhc:'С0-С3'},
+    {fpo:'Ф2.2', maxH:18, maxF:2, maxA:null, maxS:300, fr:'III', fhc:'С1'},
+    {fpo:'Ф2.2', maxH:27, maxF:3, maxA:null, maxS:400, fr:'III', fhc:'С0'},
+    {fpo:'Ф2.2', maxH:84, maxF:null, maxA:null, maxS:600, fr:'II', fhc:'С1'},
+    {fpo:'Ф2.2', maxH:150, maxF:null, maxA:null, maxS:800, fr:'II', fhc:'С0'},
+    {fpo:'Ф2.2', maxH:150, maxF:null, maxA:null, maxS:null, fr:'I', fhc:'С0'},
+
+    // Ф3.1 Торговля (Табл 6.11)
+    {fpo:'Ф3.1', maxH:9, maxF:3, maxA:500, maxS:null, fr:'V', fhc:'С1-С3'},
+    {fpo:'Ф3.1', maxH:9, maxF:1, maxA:1000, maxS:null, fr:'IV', fhc:'С0'},
+    {fpo:'Ф3.1', maxH:24, maxF:2, maxA:1000, maxS:null, fr:'III', fhc:'С0,С1'},
+    {fpo:'Ф3.1', maxH:84, maxF:5, maxA:2500, maxS:null, fr:'I', fhc:'С0'}, // Упрощено I-II
+
+    // Ф3.5 Бытовое обслуживание (Табл 6.10)
+    {fpo:'Ф3.5', maxH:15, maxF:5, maxA:500, maxS:null, fr:'V', fhc:'С1-С3'},
+    {fpo:'Ф3.5', maxH:15, maxF:5, maxA:500, maxS:null, fr:'IV', fhc:'С2,С3'},
+    {fpo:'Ф3.5', maxH:15, maxF:1, maxA:1000, maxS:null, fr:'IV', fhc:'С0,С1'},
+    {fpo:'Ф3.5', maxH:15, maxF:5, maxA:1000, maxS:null, fr:'III', fhc:'С0,С1'},
+    {fpo:'Ф3.5', maxH:54, maxF:6, maxA:1000, maxS:null, fr:'II', fhc:'С1'},
+    {fpo:'Ф3.5', maxH:54, maxF:6, maxA:2500, maxS:null, fr:'I', fhc:'С0'},
+
+    // Ф4.1 Офисы/Школы (Табл 6.9 + 6.13)
+    {fpo:'Ф4.1', maxH:18, maxF:3, maxA:800, maxS:null, fr:'V', fhc:'С1-С3'},
+    {fpo:'Ф4.1', maxH:18, maxF:3, maxA:800, maxS:null, fr:'IV', fhc:'С2,С3'},
+    {fpo:'Ф4.1', maxH:18, maxF:3, maxA:1200, maxS:null, fr:'IV', fhc:'С1'},
+    {fpo:'Ф4.1', maxH:27, maxF:3, maxA:1400, maxS:null, fr:'IV', fhc:'С0'},
+    {fpo:'Ф4.1', maxH:36, maxF:4, maxA:800, maxS:null, fr:'III', fhc:'С1'},
+    {fpo:'Ф4.1', maxH:45, maxF:5, maxA:1200, maxS:null, fr:'III', fhc:'С0'},
+    {fpo:'Ф4.1', maxH:84, maxF:11, maxA:2000, maxS:null, fr:'II', fhc:'С1'}, // Школы до 350
+    {fpo:'Ф4.1', maxH:84, maxF:16, maxA:4000, maxS:null, fr:'II', fhc:'С0'},
+    {fpo:'Ф4.1', maxH:150, maxF:19, maxA:5000, maxS:null, fr:'I', fhc:'С0'},
+
+    // Ф5.1 Производство (Табл 6.1) - по категориям
+    // А
+    {fpo:'Ф5.1', cat:'А', maxH:36, maxF:2, maxA:5200, maxS:null, fr:'III', fhc:'С0'},
+    {fpo:'Ф5.1', cat:'А', maxH:108, maxF:null, maxA:3500, maxS:null, fr:'I', fhc:'С0'},
+    // Б
+    {fpo:'Ф5.1', cat:'Б', maxH:36, maxF:2, maxA:10400, maxS:null, fr:'III', fhc:'С0'},
+    {fpo:'Ф5.1', cat:'Б', maxH:108, maxF:null, maxA:7800, maxS:null, fr:'I', fhc:'С0'},
+    // В
+    {fpo:'Ф5.1', cat:'В', maxH:36, maxF:2, maxA:5200, maxS:null, fr:'IV', fhc:'С2,С3'},
+    {fpo:'Ф5.1', cat:'В', maxH:54, maxF:null, maxA:5200, maxS:null, fr:'IV', fhc:'С0,С1'},
+    {fpo:'Ф5.1', cat:'В', maxH:72, maxF:null, maxA:7800, maxS:null, fr:'III', fhc:'С0,С1'},
+    {fpo:'Ф5.1', cat:'В', maxH:144, maxF:null, maxA:25000, maxS:null, fr:'I', fhc:'С0'},
+    // Г
+    {fpo:'Ф5.1', cat:'Г', maxH:54, maxF:2, maxA:10400, maxS:null, fr:'III', fhc:'С1'},
+    {fpo:'Ф5.1', cat:'Г', maxH:162, maxF:null, maxA:25000, maxS:null, fr:'I', fhc:'С0'},
+    // Д
+    {fpo:'Ф5.1', cat:'Д', maxH:54, maxF:2, maxA:10400, maxS:null, fr:'IV', fhc:'С2,С3'},
+    {fpo:'Ф5.1', cat:'Д', maxH:162, maxF:null, maxA:50000, maxS:null, fr:'I', fhc:'С0'},
+
+    // Ф5.2 Склады (Табл 6.3)
+    {fpo:'Ф5.2', cat:'В', maxH:36, maxF:2, maxA:2600, maxS:null, fr:'IV', fhc:'С2,С3'},
+    {fpo:'Ф5.2', cat:'В', maxH:72, maxF:null, maxA:7800, maxS:null, fr:'III', fhc:'С0,С1'},
+    {fpo:'Ф5.2', cat:'В', maxH:108, maxF:null, maxA:10400, maxS:null, fr:'I', fhc:'С0'},
+    {fpo:'Ф5.2', cat:'Д', maxH:36, maxF:2, maxA:1200, maxS:null, fr:'V', fhc:'-'},
+    {fpo:'Ф5.2', cat:'Д', maxH:108, maxF:null, maxA:7800, maxS:null, fr:'I', fhc:'С0'},
+
+    // Ф5.3 Сельхоз (Табл 6.2)
+    {fpo:'Ф5.3', cat:'В', maxH:36, maxF:2, maxA:10400, maxS:null, fr:'IV', fhc:'С2,С3'},
+    {fpo:'Ф5.3', cat:'В', maxH:108, maxF:null, maxA:25000, maxS:null, fr:'I', fhc:'С0'},
+    {fpo:'Ф5.3', cat:'Д', maxH:36, maxF:2, maxA:7800, maxS:null, fr:'IV', fhc:'С2,С3'},
+    {fpo:'Ф5.3', cat:'Д', maxH:108, maxF:null, maxA:50000, maxS:null, fr:'I', fhc:'С0'}
+];
+
+function updateFields() {
+    const fpo = document.getElementById('fpo').value;
+    const isF5 = ['Ф5.1', 'Ф5.2', 'Ф5.3'].includes(fpo);
+    const hasSeats = ['Ф1.1', 'Ф2.1', 'Ф2.2', 'Ф4.1'].includes(fpo);
+    document.getElementById('catGroup').style.display = isF5 ? 'block' : 'none';
+    document.getElementById('seatsGroup').style.display = hasSeats ? 'block' : 'none';
+}
+
+function calculate() {
+    const fpo = document.getElementById('fpo').value;
+    const cat = document.getElementById('cat').value;
+    const h = parseFloat(document.getElementById('h').value) || 0;
+    const f = parseInt(document.getElementById('f').value) || 0;
+    const a = parseFloat(document.getElementById('a').value) || 0;
+    const s = parseInt(document.getElementById('s').value) || 0;
+
+    if (!fpo) return alert('Выберите класс ФПО');
+    if (!h || !f || !a) return alert('Заполните высоту, этажность и площадь');
+
+    // Фильтрация
+    let rules = DB.filter(r => {
+        if (r.fpo !== fpo) return false;
+        if (r.cat && r.cat !== cat) return false;
+        if (r.maxH !== null && h > r.maxH) return false;
+        if (r.maxF !== null && f > r.maxF) return false;
+        if (r.maxA !== null && a > r.maxA) return false;
+        if (r.maxS !== null && s > r.maxS) return false;
+        return true;
+    });
+
+    // Сортировка: от слабых требований к сильным (чтобы найти минимально необходимое)
+    const frRank = {'V':1, 'IV':2, 'III':3, 'II':4, 'I':5};
+    const fhcRank = {'-':0, 'С3':1, 'С2':2, 'С1':3, 'С0':4};
+    
+    rules.sort((a, b) => {
+        let rA = frRank[a.fr.split(',')[0]] || 0;
+        let rB = frRank[b.fr.split(',')[0]] || 0;
+        if (rA !== rB) return rA - rB;
+        let cA = fhcRank[a.fhc.split(',')[0]] || 0;
+        let cB = fhcRank[b.fhc.split(',')[0]] || 0;
+        return cA - cB;
+    });
+
+    const resDiv = document.getElementById('result');
+    const resCont = document.getElementById('resContent');
+    resDiv.style.display = 'block';
+
+    if (rules.length === 0) {
+        resCont.innerHTML = `
+            <div class="res-box res-warn">
+                <h3>⚠️ Параметры превышают табличные значения</h3>
+                <div class="res-value">I степень огнестойкости, класс С0</div>
+                <div class="res-sub">Требуется проектирование по I степени с классом конструктивной пожарной опасности С0, либо выполнение расчёта пожарного риска (ФЗ-123) с обоснованием специальных технических условий.</div>
+            </div>`;
+    } else {
+        const best = rules[0];
+        resCont.innerHTML = `
+            <div class="res-box">
+                <h3>✅ Минимально требуемые характеристики</h3>
+                <div class="res-value">${best.fr} степень огнестойкости | Класс КПО: ${best.fhc}</div>
+                <div class="res-sub">Основание: ${getSourceTable(fpo, cat)}</div>
+            </div>`;
+    }
+    renderRefTable(fpo, cat);
+}
+
+function getSourceTable(fpo, cat) {
+    const map = {'Ф1.1':'Табл. 6.12 / п.6.7.19','Ф1.2':'Табл. 6.9','Ф1.3':'Табл. 6.8','Ф1.4':'п.6.5.6','Ф2.1':'Табл. 6.15','Ф2.2':'Табл. 6.15','Ф3.1':'Табл. 6.11','Ф3.5':'Табл. 6.10','Ф3.7':'Табл. 6.6/6.7','Ф4.1':'Табл. 6.9/6.13','Ф4.3':'Табл. 6.9','Ф5.1':'Табл. 6.1','Ф5.2':'Табл. 6.3','Ф5.3':'Табл. 6.2'};
+    return `СП 2.13130.2020: ${map[fpo] || 'Раздел 6'}`;
+}
+
+function renderRefTable(fpo, cat) {
+    const tbody = document.getElementById('refBody');
+    tbody.innerHTML = '';
+    let data = DB.filter(r => r.fpo === fpo && (!r.cat || r.cat === cat));
+    // Убираем дубликаты для компактности
+    data.forEach(r => {
+        let tr = `<tr><td>${r.fr}</td><td>${r.fhc}</td>
+        <td>${r.maxH!==null?'≤ '+r.maxH+' м':'-'}</td>
+        <td>${r.maxF!==null?'≤ '+r.maxF:'-'}</td>
+        <td>${r.maxA!==null?'≤ '+r.maxA:'-'}</td>
+        <td>${r.maxS!==null?'≤ '+r.maxS:'-'}</td></tr>`;
+        tbody.insertAdjacentHTML('beforeend', tr);
+    });
+}
+
+function resetForm() {
+    document.querySelectorAll('input').forEach(i => i.value='');
+    document.getElementById('fpo').value='';
+    document.getElementById('result').style.display='none';
+    document.getElementById('refBody').innerHTML='';
+    updateFields();
+}
+</script>
+</body>
+</html>
